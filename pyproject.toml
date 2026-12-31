@@ -1,0 +1,27 @@
+[project]
+name = "siparis-ajani"
+version = "0.1.0"
+description = "Turkish e-commerce customer-ops agent (LangGraph tool calling) with an outcome verifier that blocks policy-breaking actions and retries."
+readme = "README.md"
+authors = [
+    { name = "Batuhan Yegin", email = "almirasoftware@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "langgraph>=1.3.6",
+    "langsmith>=0.18.4",
+    "python-dotenv>=1.2.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[project.scripts]
+siparis-ajani = "siparis_ajani.cli:main"

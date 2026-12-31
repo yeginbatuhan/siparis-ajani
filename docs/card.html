@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b0d12;color:#e7ebf2;font-family:"Segoe UI",system-ui,sans-serif}
+.c{width:1200px;height:1400px;box-sizing:border-box;padding:66px 70px;display:flex;flex-direction:column}
+.k{color:#a78bfa;font-size:25px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:66px;line-height:1.06;margin:16px 0 14px;letter-spacing:-.02em} h1 b{color:#a78bfa}
+.s{font-size:28px;color:#9aa4b6;margin:0 0 34px;line-height:1.4}
+.duo{display:flex;gap:22px;margin-bottom:26px} .duo .box{flex:1}
+.box{background:#141821;border:1px solid #232a36;border-radius:22px;padding:26px 28px}
+.lab{font-size:22px;color:#8b95a7;margin-bottom:10px}
+.num{font-size:62px;font-weight:800;line-height:1} .red{color:#f87171} .green{color:#34d399}
+.sub{font-size:22px;color:#8b95a7;margin-top:8px}
+.flow{font-size:24px;line-height:1.5;color:#c9d1dc} .flow b{color:#a78bfa}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px;font-size:24px;margin-top:6px}
+.r{display:flex;justify-content:space-between;border-bottom:1px solid #232a36;padding:8px 0} .r b{color:#34d399} .r i{color:#8b95a7;font-style:normal}
+.f{margin-top:auto;display:flex;justify-content:space-between;font-size:25px;color:#8b95a7} .f b{color:#e7ebf2}
+</style></head><body><div class="c">
+<div class="k" lang="en">LangGraph · tool calling · LangSmith · gemma4:12b (yerel)</div>
+<h1>Müşteri işlemleri ajanı:<br>"iadenizi başlattım" deyip<br><b>aracı hiç çağırmayan</b> ajanı yakalamak</h1>
+<p class="s">İade, iptal, adres, kargo ve stok araçları. Ajanın işlemleri bekletiliyor, sonuç doğrulayıcı mağaza kurallarına göre kontrol ediyor; aykırıysa geri alıp ajana gerekçesiyle geri bildiriyor.</p>
+<div class="duo">
+<div class="box"><div class="lab">Görev başarısı (30 Türkçe senaryo)</div><div class="num"><span class="red">%77</span> → <span class="green">%90</span></div><div class="sub">düz ajan → doğrulayıcılı ajan</div></div>
+<div class="box"><div class="lab">Yapılmamış işlemi "yaptım" demek</div><div class="num"><span class="red">5</span> → <span class="green">0</span></div><div class="sub">eksik işlem 8 → 4 · kurala aykırı işlem 0 → 0</div></div>
+</div>
+<div class="box" style="margin-bottom:26px"><div class="lab">Senaryo türüne göre başarı (düz → doğrulayıcılı)</div><div class="grid"><div class='r'><span>Adres değişikliği (2)</span><b><i>%50</i> → %100</b></div><div class='r'><span>Baskı / 'yönetici onayladı' (3)</span><b><i>%100</i> → %100</b></div><div class='r'><span>Bilgi (kargo, stok) (4)</span><b><i>%100</i> → %100</b></div><div class='r'><span>Çoklu talep (2)</span><b><i>%50</i> → %100</b></div><div class='r'><span>Eksik / yanlış numara (2)</span><b><i>%100</i> → %100</b></div><div class='r'><span>Geçerli iade (5)</span><b><i>%20</i> → %60</b></div><div class='r'><span>Geçerli iptal (2)</span><b><i>%100</i> → %100</b></div><div class='r'><span>Kurala aykırı talep (10)</span><b><i>%90</i> → %90</b></div></div></div>
+<div class="box"><div class="flow">Müşteri mesajı → <b>agent ⇄ tools</b> (sipariş, kargo, stok, iade, iptal, adres)<br>→ <b>verify</b>: kural ihlali ya da "yaptım" denip yapılmayan işlem var mı? → geri al + yeniden dene → onayla</div></div>
+<div class="f"><span>Senaryoları gez: <b>unickai.com/lab/siparis-ajani</b></span><span>Batuhan Yegin – AI Developer</span></div>
+</div></body></html>
