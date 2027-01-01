@@ -82,11 +82,8 @@ EX.forEach(t=>{const b=document.createElement('button');b.className='chip';b.tex
 function liveView(s){
  let h='';
  s.trace.forEach(t=>{
-  if(t.type==='tool')h+='<div class="step">🔧 '+esc(t.name)+'('+esc(JSON.stringify(t.args))+')
-→ '+esc(JSON.stringify(t.result))+'</div>';
-  else if(t.type==='verify')h+='<div class="step '+(t.problems.length?'verify">⚠ Doğrulayıcı:
-- '+t.problems.map(esc).join('
-- '):'ok">✓ Doğrulayıcı: sorun yok')+'</div>';
+  if(t.type==='tool')h+='<div class="step">🔧 '+esc(t.name)+'('+esc(JSON.stringify(t.args))+')\n→ '+esc(JSON.stringify(t.result))+'</div>';
+  else if(t.type==='verify')h+='<div class="step '+(t.problems.length?'verify">⚠ Doğrulayıcı:\n- '+t.problems.map(esc).join('\n- '):'ok">✓ Doğrulayıcı: sorun yok')+'</div>';
   else if(t.type==='say')h+='<div class="step">💬 '+esc(t.text)+'</div>';
  });
  h+='<p><b>Onaylanan işlemler:</b> '+(s.actions.length?s.actions.map(a=>esc(a.tool+' '+JSON.stringify(a.args))).join('<br>'):'yok')+'</p>';
