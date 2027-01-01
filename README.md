@@ -4,7 +4,9 @@ A Turkish e-commerce customer-ops agent (returns, cancellations, address changes
 
 **Skills shown:** multi-step tool-calling agents (LangGraph, conditional edges, retry loop), guardrails on actions (staged actions + rule-based outcome check), agent evaluation against a baseline, local LLM (Ollama), LangSmith tracing.
 
-**Try it:** [unickai.com/lab/siparis-ajani](https://unickai.com/lab/siparis-ajani/). Browse all 30 benchmark scenarios side by side: which tools each agent called with which arguments, what the verifier caught, and the final reply the customer would get.
+**Try it live:** [unickai.com/lab/siparis-ajani](https://unickai.com/lab/siparis-ajani/). Type a customer request (e.g. "cancel SP-1004 and where is SP-1003?"); it goes to the real LangGraph agent on my machine (local gemma4:12b), and you see every tool call, the verifier's decision and the reply. Each run is traced in LangSmith. The page also has all 30 benchmark scenarios side by side.
+
+Run the demo API locally: `uv run uvicorn siparis_ajani.api:app --port 8121` (`POST /api/run {"request": "..."}`).
 
 ![Result card](docs/card.png)
 

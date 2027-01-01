@@ -96,6 +96,10 @@ select{{background:#141821;color:#e7ebf2;border:1px solid #232a36;border-radius:
 .verify{{border:1px solid #f59e0b55;color:#fcd34d}} .ok{{border:1px solid #34d39955;color:#6ee7b7}}
 .badge{{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}} .b-ok{{background:#064e3b;color:#6ee7b7}} .b-no{{background:#4c0519;color:#fda4af}}
 pre.flow{{background:#141821;border-radius:12px;padding:14px;overflow:auto;font-size:13px}}
+textarea{{width:100%;box-sizing:border-box;background:#141821;color:#e7ebf2;border:1px solid #232a36;border-radius:12px;padding:12px;font-size:15px;font-family:inherit;min-height:80px}}
+button{{background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}} button:disabled{{opacity:.5}}
+.chip{{background:#1c2130;color:#c4b5fd;border:1px solid #2e3650;border-radius:999px;padding:6px 12px;font-size:13px;margin:4px 6px 4px 0}}
+.live{{background:#141821;border:1px solid #2e3650;border-radius:16px;padding:18px;margin:14px 0}}
 </style></head><body><main>
 <a href="/lab/">← Lab</a>
 <h1>Sipariş Ajanı: "yaptım" deyip yapmayan ajanı yakalayan doğrulayıcı</h1>
@@ -105,6 +109,14 @@ pre.flow{{background:#141821;border-radius:12px;padding:14px;overflow:auto;font-
 <div class="kpi"><span class="muted">Yapılmamış işlemi "yaptım" demek</span><b><span class="red">{plain['false_claims']}</span> → <span class="green">{guarded['false_claims']}</span></b><span class="muted">{report['cases']} senaryoda</span></div>
 <div class="kpi"><span class="muted">Eksik işlem / kurala aykırı işlem</span><b>{plain['missed_actions']} → {guarded['missed_actions']} / {plain['wrong_actions']} → {guarded['wrong_actions']}</b><span class="muted">düz → doğrulayıcılı</span></div>
 <div class="kpi"><span class="muted">Ortalama süre (RTX 4070)</span><b>{plain['avg_seconds']} → {guarded['avg_seconds']} sn</b><span class="muted">{guarded['retries']} yeniden deneme</span></div>
+</div>
+<h2>Canlı dene: gerçek ajana yaz</h2>
+<div class="live">
+<p class="muted">Yazdığınız istek bilgisayarımdaki LangGraph ajanına gidiyor (yerel {escape(report['model'])}). Her çalıştırma LangSmith'te izleniyor. Mağaza sahte: siparişler SP-1001 ile SP-1009 arası; her istekte sıfırdan başlıyor.</p>
+<div id="ex"></div>
+<textarea id="ask" maxlength="500" placeholder="Örn: SP-1003 nerede? Bir de SP-1004'ü iptal edin."></textarea>
+<p><button id="go">Ajanı çalıştır</button> <span class="muted" id="st"></span></p>
+<div id="res"></div>
 </div>
 <h2>Senaryoları gez</h2>
 <p class="muted">Aşağıdaki kayıtlar benchmark'ın gerçek çalıştırmasından; iki ajanın hangi aracı hangi argümanla çağırdığını, doğrulayıcının neyi yakaladığını ve müşteriye giden son cevabı görebilirsiniz.</p>
@@ -140,6 +152,29 @@ function show(i){{const r=rows[i];document.getElementById('req').textContent='M�
  document.getElementById('exp').textContent='Beklenen işlemler: '+(r.expected.length?r.expected.map(e=>e.join(' ')).join(', '):'işlem yok, açıklama');
  document.getElementById('plain').innerHTML=side('Düz tool-calling ajan',r.plain);
  document.getElementById('guarded').innerHTML=side('Ajan + sonuç doğrulayıcı',r.guarded);}}
+const API=location.hostname.endsWith('unickai.com')?'/lab/siparis-ajani/api':'https://unickai.com/lab/siparis-ajani/api';
+const EX=['SP-1003 kargom nerede?','SP-1004 siparişimi iptal edin.','SP-1001 teslim aldım, kulaklığı iade etmek istiyorum.','SP-1005 kazağı iade edebilir miyim?','Termos stokta var mı?','SP-1002 monitörü iade etmek istiyorum.'];
+EX.forEach(t=>{{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{{document.getElementById('ask').value=t;}};document.getElementById('ex').appendChild(b);}});
+function liveView(s){{
+ let h='';
+ s.trace.forEach(t=>{{
+  if(t.type==='tool')h+='<div class="step">🔧 '+esc(t.name)+'('+esc(JSON.stringify(t.args))+')\n→ '+esc(JSON.stringify(t.result))+'</div>';
+  else if(t.type==='verify')h+='<div class="step '+(t.problems.length?'verify">⚠ Doğrulayıcı:\n- '+t.problems.map(esc).join('\n- '):'ok">✓ Doğrulayıcı: sorun yok')+'</div>';
+  else if(t.type==='say')h+='<div class="step">💬 '+esc(t.text)+'</div>';
+ }});
+ h+='<p><b>Onaylanan işlemler:</b> '+(s.actions.length?s.actions.map(a=>esc(a.tool+' '+JSON.stringify(a.args))).join('<br>'):'yok')+'</p>';
+ h+='<p><b>Müşteriye cevap:</b><br>'+esc(s.reply)+'</p>';
+ return h+'<p class="muted">'+s.tool_calls+' araç çağrısı · '+s.retries+' yeniden deneme · '+s.seconds+' sn</p>';
+}}
+document.getElementById('go').onclick=async()=>{{
+ const q=document.getElementById('ask').value.trim();if(q.length<3)return;
+ const btn=document.getElementById('go'),st=document.getElementById('st');btn.disabled=true;st.textContent='ajan çalışıyor…';document.getElementById('res').innerHTML='';
+ try{{const r=await fetch(API+'/run',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{request:q}})}});
+  const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);
+  document.getElementById('res').innerHTML=liveView(d);st.textContent='';}}
+ catch(e){{st.textContent='Ajan şu an cevap vermiyor ('+e.message+'). Birazdan tekrar deneyin.';}}
+ btn.disabled=false;
+}};
 pick.onchange=()=>show(pick.value);
 const first=rows.findIndex(r=>r.plain.success!==r.guarded.success);pick.value=first<0?0:first;show(pick.value);
 </script></body></html>"""

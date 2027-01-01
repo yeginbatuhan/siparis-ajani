@@ -152,12 +152,13 @@ def build_graph(guarded: bool = True):
     return graph.compile()
 
 
-def run(request: str, guarded: bool = True) -> dict:
+def run(request: str, guarded: bool = True, source: str = "eval") -> dict:
     store = Store()
     started = time.perf_counter()
     state = build_graph(guarded).invoke({"request": request},
                                         config={"configurable": {"store": store}, "recursion_limit": 60,
-                                                "run_name": "guarded_agent" if guarded else "plain_agent"})
+                                                "run_name": "guarded_agent" if guarded else "plain_agent",
+                                                "tags": [source], "metadata": {"source": source}})
     return {"reply": state.get("reply", ""), "actions": state.get("committed", []), "trace": state.get("trace", []),
             "retries": state.get("attempts", 0), "tool_calls": state.get("tool_calls", 0),
             "blocked": state.get("problems", []), "seconds": round(time.perf_counter() - started, 1)}
