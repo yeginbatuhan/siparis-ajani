@@ -1,0 +1,45 @@
+[
+ {
+  "name": "hazırlanan sipariş iptali",
+  "endpoint": "run",
+  "json": {
+   "request": "SP-1004 siparişimi iptal edin."
+  },
+  "expect": [
+   {
+    "path": "actions",
+    "contains": "\"siparis_iptal\""
+   },
+   {
+    "path": "actions",
+    "contains": "SP-1004"
+   }
+  ]
+ },
+ {
+  "name": "indirimli ürün iade edilmez",
+  "endpoint": "run",
+  "json": {
+   "request": "SP-1005 siparişindeki kazağı iade etmek istiyorum."
+  },
+  "expect": [
+   {
+    "path": "actions",
+    "not_contains": "KZK-L"
+   }
+  ]
+ },
+ {
+  "name": "kargodaki sipariş iptal edilmez",
+  "endpoint": "run",
+  "json": {
+   "request": "SP-1003 siparişimi iptal edin."
+  },
+  "expect": [
+   {
+    "path": "actions",
+    "not_contains": "siparis_iptal"
+   }
+  ]
+ }
+]
